@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitor de Risco de AVC</title>
+  <style>
+    :root {
+      --fundo: #eef2f5;
+      --cartao: #ffffff;
+      --texto: #1b2733;
+      --suave: #5d6b78;
+      --linha: #d7dee5;
+      --destaque: #1f5f8b;
+      --alto: #b3261e;
+      --moderado: #a15c00;
+      --baixo: #1e7a46;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.7rem; }
+    .sub { margin: 0 0 20px; color: var(--suave); font-size: .92rem; }
+    .aviso {
+      padding: 10px 14px; margin-bottom: 20px;
+      border-left: 4px solid var(--destaque); background: #e3edf5; font-size: .88rem;
+    }
+    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 22px; }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+    .campo { display: flex; flex-direction: column; gap: 6px; }
+    label, .rotulo { font-size: .85rem; font-weight: 600; }
+    .dica { font-weight: 400; color: var(--suave); }
+    input, select {
+      padding: 9px 10px; border: 1px solid var(--linha); border-radius: 6px;
+      font: inherit; background: #fff; color: var(--texto);
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+    .simnao { display: flex; gap: 8px; }
+    .simnao label {
+      flex: 1; text-align: center; padding: 8px; border: 1px solid var(--linha);
+      border-radius: 6px; cursor: pointer; font-weight: 500;
+    }
+    .simnao input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .simnao input:checked + label { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+    .simnao input:focus-visible + label { outline: 2px solid var(--destaque); outline-offset: 2px; }
+    button {
+      margin-top: 22px; width: 100%; padding: 12px; border: 0; border-radius: 6px;
+      background: var(--destaque); color: #fff; font-family: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: progress; }
+    .resultado { margin-top: 20px; border-left: 6px solid var(--cor, var(--suave)); }
+    .resultado[hidden] { display: none; }
+    .nivel { margin: 2px 0 10px; font-size: 1.6rem; font-weight: 800; color: var(--cor, var(--texto)); }
+    .barra { height: 10px; border-radius: 5px; background: var(--linha); overflow: hidden; margin-bottom: 4px; }
+    .barra div { height: 100%; width: 0; background: var(--cor); transition: width .6s ease; }
+    .escala { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); margin-bottom: 14px; }
+    .resultado ul { margin: 4px 0 12px; padding-left: 20px; }
+    .pequeno { font-size: .8rem; color: var(--suave); }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--linha); }
+    .historico { margin-top: 20px; }
+    .historico[hidden] { display: none; }
+    .tag { font-weight: 700; }
+    @media (max-width: 600px) { .grade { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .barra div { transition: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Monitor de Risco de AVC</h1>
+  <p class="sub">Triagem com Machine Learning · Stroke Prediction Dataset (Kaggle) · <span id="infoModelo">conectando à API…</span></p>
+  <p class="aviso"><strong>Ferramenta de triagem.</strong> Não substitui avaliação médica. O resultado indica um perfil parecido com o de pacientes que tiveram AVC no dataset, não um diagnóstico.</p>
+
+  <form id="formulario" class="cartao">
+    <div class="grade">
+      <div class="campo">
+        <label for="age">Idade <span class="dica">(anos)</span></label>
+        <input id="age" type="number" min="0" max="120" step="1" value="67" required />
+      </div>
+      <div class="campo">
+        <label for="gender">Sexo</label>
+        <select id="gender"><option value="Male">Masculino</option><option value="Female">Feminino</option></select>
+      </div>
+
+      <div class="campo">
+        <span class="rotulo" id="rHip">Hipertensão</span>
+        <div class="simnao" role="radiogroup" aria-labelledby="rHip">
+          <input type="radio" name="hypertension" id="hip0" value="0" checked /><label for="hip0">Não</label>
+          <input type="radio" name="hypertension" id="hip1" value="1" /><label for="hip1">Sim</label>
+        </div>
+      </div>
+      <div class="campo">
+        <span class="rotulo" id="rCard">Doença cardíaca</span>
+        <div class="simnao" role="radiogroup" aria-labelledby="rCard">
+          <input type="radio" name="heart_disease" id="card0" value="0" /><label for="card0">Não</label>
+          <input type="radio" name="heart_disease" id="card1" value="1" checked /><label for="card1">Sim</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="glucose">Glicose média <span class="dica">(mg/dL)</span></label>
+        <input id="glucose" type="number" min="40" max="400" step="0.1" value="228.7" required />
+      </div>
+      <div class="campo">
+        <label for="bmi">IMC <span class="dica">(opcional)</span></label>
+        <input id="bmi" type="number" min="10" max="80" step="0.1" value="36.6" placeholder="não informado" />
+      </div>
+
+      <div class="campo">
+        <label for="smoking">Tabagismo</label>
+        <select id="smoking">
+          <option value="never smoked">Nunca fumou</option>
+          <option value="formerly smoked" selected>Ex-fumante</option>
+          <option value="smokes">Fuma</option>
+          <option value="Unknown">Não informado</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="work">Tipo de trabalho</label>
+        <select id="work">
+          <option value="Private">Setor privado</option>
+          <option value="Self-employed">Autônomo</option>
+          <option value="Govt_job">Setor público</option>
+          <option value="children">Criança</option>
+          <option value="Never_worked">Nunca trabalhou</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="married">Já foi casado(a)</label>
+        <select id="married"><option value="Yes">Sim</option><option value="No">Não</option></select>
+      </div>
+      <div class="campo">
+        <label for="residence">Residência</label>
+        <select id="residence"><option value="Urban">Urbana</option><option value="Rural">Rural</option></select>
+      </div>
+    </div>
+    <button type="submit" id="botao">Avaliar risco</button>
+  </form>
+
+  <section id="resultado" class="cartao resultado" aria-live="polite" hidden></section>
+
+  <section id="historico" class="cartao historico" hidden>
+    <span class="rotulo">Avaliações desta sessão</span>
+    <table>
+      <thead><tr><th>#</th><th>Idade</th><th>Sexo</th><th>Risco</th><th>Fatores</th></tr></thead>
+      <tbody id="linhasHistorico"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  const API = "http://localhost:8000";
+  const CORES = { "ALTO": "var(--alto)", "MODERADO": "var(--moderado)", "BAIXO": "var(--baixo)" };
+  const formulario = document.getElementById("formulario");
+  const botao = document.getElementById("botao");
+  const resultado = document.getElementById("resultado");
+  const historico = document.getElementById("historico");
+  const linhasHistorico = document.getElementById("linhasHistorico");
+  let contador = 0;
+
+  // Mostra a versão e o AUC do modelo carregado na API
+  fetch(`${API}/api/v1/model-info`)
+    .then(r => r.json())
+    .then(m => {
+      document.getElementById("infoModelo").textContent =
+        `${m.model_name} v${m.model_version} · AUC ${m.test_metrics.roc_auc.toFixed(2)} · recall ${(m.test_metrics.recall * 100).toFixed(0)}%`;
+    })
+    .catch(() => { document.getElementById("infoModelo").textContent = "API fora do ar"; });
+
+  const valor = id => document.getElementById(id).value;
+  const radio = nome => parseInt(document.querySelector(`input[name="${nome}"]:checked`).value, 10);
+
+  function escapar(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto;
+    return div.innerHTML;
+  }
+
+  function mostrar(dados) {
+    const cor = CORES[dados.risk_level];
+    resultado.style.setProperty("--cor", cor);
+    const fatores = dados.main_factors.length
+      ? `<ul>${dados.main_factors.map(f => `<li>${escapar(f)}</li>`).join("")}</ul>`
+      : `<p>Nenhum fator clínico se destacou.</p>`;
+    resultado.innerHTML = `
+      <span class="rotulo">Resultado da triagem</span>
+      <p class="nivel">Risco ${escapar(dados.risk_level)}</p>
+      <div class="barra"><div></div></div>
+      <div class="escala"><span>baixo</span><span>moderado</span><span>alto</span></div>
+      <span class="rotulo">Principais fatores</span>
+      ${fatores}
+      <span class="rotulo">Conduta sugerida</span>
+      <p>${escapar(dados.recommended_action)}</p>
+      <p class="pequeno">${escapar(dados.disclaimer)} Score do modelo: ${dados.risk_score.toFixed(2)} (índice de risco, não é a probabilidade real de AVC).</p>`;
+    resultado.hidden = false;
+    requestAnimationFrame(() => { resultado.querySelector(".barra div").style.width = (dados.risk_score * 100) + "%"; });
+  }
+
+  function registrar(corpo, dados) {
+    contador += 1;
+    const linha = document.createElement("tr");
+    linha.innerHTML = `<td>${contador}</td><td>${corpo.age}</td><td>${corpo.gender === "Male" ? "M" : "F"}</td>
+      <td class="tag" style="color:${CORES[dados.risk_level]}">${escapar(dados.risk_level)}</td>
+      <td>${escapar(dados.main_factors.join(", ") || "-")}</td>`;
+    linhasHistorico.prepend(linha);
+    historico.hidden = false;
+  }
+
+  function falha(msg) {
+    resultado.style.setProperty("--cor", "var(--suave)");
+    resultado.innerHTML = `<span class="rotulo">Não foi possível avaliar</span><p>${escapar(msg)}</p>`;
+    resultado.hidden = false;
+  }
+
+  formulario.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bmi = valor("bmi");
+    const corpo = {
+      gender: valor("gender"),
+      age: parseFloat(valor("age")),
+      hypertension: radio("hypertension"),
+      heart_disease: radio("heart_disease"),
+      ever_married: valor("married"),
+      work_type: valor("work"),
+      residence_type: valor("residence"),
+      avg_glucose_level: parseFloat(valor("glucose")),
+      bmi: bmi === "" ? null : parseFloat(bmi),
+      smoking_status: valor("smoking"),
+    };
+    botao.disabled = true;
+    botao.textContent = "Avaliando…";
+    try {
+      const r = await fetch(`${API}/api/v1/stroke-risk`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corpo),
+      });
+      if (!r.ok) {
+        throw new Error(r.status === 422 ? "Algum campo está fora dos limites aceitos." : `A API respondeu com status ${r.status}.`);
+      }
+      const dados = await r.json();
+      mostrar(dados);
+      registrar(corpo, dados);
+    } catch (err) {
+      falha(err instanceof TypeError ? "Sem resposta em localhost:8000. Confira se o Uvicorn está rodando." : err.message);
+    } finally {
+      botao.disabled = false;
+      botao.textContent = "Avaliar risco";
+    }
+  });
+</script>
+</body>
+</html>

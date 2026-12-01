@@ -1,0 +1,177 @@
+{
+  "model_name": "Regressão Logística balanceada",
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-01T23:33:24+00:00",
+  "sklearn_version": "1.9.1",
+  "dataset": "Stroke Prediction Dataset (Kaggle, fedesoriano)",
+  "n_samples": 5109,
+  "positive_rate": 0.0487,
+  "features": [
+    "age",
+    "avg_glucose_level",
+    "bmi",
+    "hypertension",
+    "heart_disease",
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "thresholds": {
+    "moderado": 0.3,
+    "alto": 0.7
+  },
+  "best_params": {
+    "modelo__C": 0.01
+  },
+  "test_metrics": {
+    "accuracy": 0.7241,
+    "roc_auc": 0.8385,
+    "pr_auc": 0.2551,
+    "recall": 0.8,
+    "precision": 0.1282,
+    "confusion_matrix": [
+      [
+        700,
+        272
+      ],
+      [
+        10,
+        40
+      ]
+    ],
+    "roc_auc_cv": 0.8394
+  },
+  "threshold_analysis": {
+    "0.3": {
+      "recall": 0.86,
+      "precision": 0.0857,
+      "sinalizados": 0.4912
+    },
+    "0.5": {
+      "recall": 0.8,
+      "precision": 0.1282,
+      "sinalizados": 0.3053
+    },
+    "0.7": {
+      "recall": 0.64,
+      "precision": 0.2254,
+      "sinalizados": 0.1389
+    }
+  },
+  "model_comparison": {
+    "Sempre 'sem AVC' (baseline)": {
+      "accuracy": 0.9511,
+      "roc_auc": 0.5,
+      "pr_auc": 0.0489,
+      "recall": 0.0,
+      "precision": 0.0,
+      "confusion_matrix": [
+        [
+          972,
+          0
+        ],
+        [
+          50,
+          0
+        ]
+      ],
+      "roc_auc_cv": 0.5
+    },
+    "Árvore d=4 (igual à aula)": {
+      "accuracy": 0.9501,
+      "roc_auc": 0.8123,
+      "pr_auc": 0.1626,
+      "recall": 0.02,
+      "precision": 0.3333,
+      "confusion_matrix": [
+        [
+          970,
+          2
+        ],
+        [
+          49,
+          1
+        ]
+      ],
+      "roc_auc_cv": 0.7961
+    },
+    "Árvore d=4 balanceada": {
+      "accuracy": 0.6526,
+      "roc_auc": 0.7964,
+      "pr_auc": 0.1737,
+      "recall": 0.8,
+      "precision": 0.1039,
+      "confusion_matrix": [
+        [
+          627,
+          345
+        ],
+        [
+          10,
+          40
+        ]
+      ],
+      "roc_auc_cv": 0.7796
+    },
+    "Random Forest balanceada": {
+      "accuracy": 0.9119,
+      "roc_auc": 0.8144,
+      "pr_auc": 0.2078,
+      "recall": 0.2,
+      "precision": 0.1667,
+      "confusion_matrix": [
+        [
+          922,
+          50
+        ],
+        [
+          40,
+          10
+        ]
+      ],
+      "roc_auc_cv": 0.8314
+    },
+    "Regressão Logística balanceada": {
+      "accuracy": 0.7387,
+      "roc_auc": 0.8393,
+      "pr_auc": 0.2593,
+      "recall": 0.8,
+      "precision": 0.1347,
+      "confusion_matrix": [
+        [
+          715,
+          257
+        ],
+        [
+          10,
+          40
+        ]
+      ],
+      "roc_auc_cv": 0.8389
+    }
+  },
+  "coefficients": {
+    "num__age": 1.3497,
+    "num__avg_glucose_level": 0.2021,
+    "num__bmi": 0.0115,
+    "bin__hypertension": 0.3256,
+    "bin__heart_disease": 0.2192,
+    "cat__gender_Female": 0.0242,
+    "cat__gender_Male": -0.0241,
+    "cat__ever_married_No": -0.029,
+    "cat__ever_married_Yes": 0.0291,
+    "cat__work_type_Govt_job": -0.0518,
+    "cat__work_type_Never_worked": -0.0071,
+    "cat__work_type_Private": 0.0422,
+    "cat__work_type_Self-employed": -0.0329,
+    "cat__work_type_children": 0.0497,
+    "cat__Residence_type_Rural": -0.0435,
+    "cat__Residence_type_Urban": 0.0436,
+    "cat__smoking_status_Unknown": -0.0059,
+    "cat__smoking_status_formerly smoked": 0.0929,
+    "cat__smoking_status_never smoked": -0.167,
+    "cat__smoking_status_smokes": 0.08
+  }
+}
